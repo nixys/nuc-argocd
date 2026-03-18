@@ -1,0 +1,102 @@
+# NUC Argo CD
+
+Helm chart for rendering Argo CD custom resources from declarative values.
+
+The chart does not install Argo CD itself and does not manage Argo CD CRDs as chart templates. It only renders `Application`, `ApplicationSet`, and `AppProject` objects that are already supported by the target cluster.
+
+## Quick Start
+
+Render the example configuration:
+
+```bash
+helm template nuc-argocd . -f values.yaml.example
+```
+
+Install the chart:
+
+```bash
+helm install nuc-argocd . \
+  --namespace argocd \
+  --create-namespace \
+  -f values.yaml.example
+```
+
+Install the local README generator hook:
+
+```bash
+pre-commit install
+pre-commit install-hooks
+```
+
+## Supported Resources
+
+- `Application`
+- `ApplicationSet`
+- `AppProject`
+
+## Values Model
+
+Each top-level map in [values.yaml](values.yaml) maps resource names to one Argo CD kind:
+
+- `applications`
+- `applicationSets`
+- `appProjects`
+
+Every map entry uses the same generic contract:
+
+| Field | Required | Description |
+|-------|----------|-------------|
+| map key | yes | Resource name used for `metadata.name`. |
+| `namespace` | no | Namespace for the rendered resource. Defaults to the Helm release namespace. |
+| `labels` | no | Labels merged on top of built-in chart labels and `commonLabels`. |
+| `annotations` | no | Annotations merged on top of `commonAnnotations`. |
+| `apiVersion` | no | Per-resource API version override. |
+| `spec` | no | Raw resource spec rendered as-is. |
+| `status` | no | Optional raw status block. Usually not managed through Helm in production. |
+
+Global controls:
+
+- `nameOverride`
+- `commonLabels`
+- `commonAnnotations`
+- `apiVersions.*`
+
+The value contract is validated by [values.schema.json](values.schema.json).
+
+## Helm Values
+
+This section is generated from [values.yaml](values.yaml) by `helm-docs`. Edit [values.yaml](values.yaml) comments or [docs/README.md.gotmpl](docs/README.md.gotmpl), then run `pre-commit run helm-docs --all-files` or `make docs`.
+
+{{ template "chart.valuesTable" . }}
+
+## Included Values Files
+
+- [values.yaml](values.yaml): minimal defaults that render no resources.
+- [values.yaml.example](values.yaml.example): complete example covering every supported resource type.
+
+## Testing
+
+The repository uses three test layers:
+
+- `tests/units/` for `helm-unittest` suites and backward compatibility checks
+- `tests/e2e/` for local kind-based Helm install checks against real Argo CD CRDs
+- `tests/smokes/` for render, schema, and example scenarios
+
+Representative local commands:
+
+```bash
+helm lint . -f values.yaml.example
+helm template nuc-argocd . -f values.yaml.example
+helm unittest -f 'tests/units/*_test.yaml' .
+sh tests/units/backward_compatibility_test.sh
+python3 tests/smokes/run/smoke.py --scenario example-render
+make test-e2e
+```
+
+Detailed test documentation is available in [docs/TESTS.MD](docs/TESTS.MD).
+
+## Notes
+
+- Keep the chart API versions aligned with the Argo CD CRDs installed in the cluster.
+- The chart is intentionally generic: resource `spec` blocks are passed through as-is.
+- Prefer managing `spec` through Helm and let Argo CD own `status`.

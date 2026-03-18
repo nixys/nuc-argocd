@@ -1,0 +1,4 @@
+applications:
+  - namespace: argocd
+    spec:
+      project: platform

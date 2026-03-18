@@ -1,0 +1,45 @@
+nameOverride: gitops-platform
+
+commonLabels:
+  platform: argocd
+  component: shared
+  tier: common
+
+commonAnnotations:
+  team: platform
+  note: common
+
+apiVersions:
+  appProject: argoproj.io/v1beta1
+
+applications:
+  platform-root:
+    apiVersion: example.net/v1alpha1
+    labels:
+      component: application
+      tier: edge
+    annotations:
+      note: external
+    spec:
+      project: platform
+      source:
+        repoURL: https://github.com/example/platform-gitops.git
+        path: clusters/prod
+        targetRevision: main
+      destination:
+        name: in-cluster
+        namespace: argocd
+
+appProjects:
+  platform:
+    namespace: custom-projects
+    labels:
+      component: project
+    annotations:
+      note: tenancy
+    spec:
+      sourceRepos:
+        - '*'
+      destinations:
+        - namespace: '*'
+          server: https://kubernetes.default.svc
