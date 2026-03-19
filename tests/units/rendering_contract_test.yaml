@@ -1,0 +1,90 @@
+suite: rendering contract
+templates:
+  - templates/application.yaml
+  - templates/appproject.yaml
+release:
+  name: unit-test
+  namespace: unit-namespace
+
+tests:
+  - it: renders no Application documents by default
+    template: templates/application.yaml
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: renders no AppProject documents by default
+    template: templates/appproject.yaml
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: applies helper defaults and overrides for applications
+    values:
+      - values/rendering_contract.values.yaml
+    template: templates/application.yaml
+    documentSelector:
+      path: metadata.name
+      value: platform-root
+    asserts:
+      - isKind:
+          of: Application
+      - equal:
+          path: apiVersion
+          value: example.net/v1alpha1
+      - equal:
+          path: metadata.namespace
+          value: unit-namespace
+      - equal:
+          path: metadata.labels["app.kubernetes.io/name"]
+          value: gitops-platform
+      - equal:
+          path: metadata.labels.platform
+          value: argocd
+      - equal:
+          path: metadata.labels.component
+          value: application
+      - equal:
+          path: metadata.labels.tier
+          value: edge
+      - equal:
+          path: metadata.annotations.team
+          value: platform
+      - equal:
+          path: metadata.annotations.note
+          value: external
+      - equal:
+          path: spec.project
+          value: platform
+
+  - it: renders AppProjects with explicit namespace and configured apiVersion
+    values:
+      - values/rendering_contract.values.yaml
+    template: templates/appproject.yaml
+    documentSelector:
+      path: metadata.name
+      value: platform
+    asserts:
+      - isKind:
+          of: AppProject
+      - equal:
+          path: apiVersion
+          value: argoproj.io/v1beta1
+      - equal:
+          path: metadata.namespace
+          value: custom-projects
+      - equal:
+          path: metadata.labels["app.kubernetes.io/name"]
+          value: gitops-platform
+      - equal:
+          path: metadata.labels.component
+          value: project
+      - equal:
+          path: metadata.annotations.team
+          value: platform
+      - equal:
+          path: metadata.annotations.note
+          value: tenancy
+      - equal:
+          path: spec.destinations[0].namespace
+          value: '*'

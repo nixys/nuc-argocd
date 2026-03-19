@@ -1,0 +1,124 @@
+suite: example resources
+templates:
+  - templates/application.yaml
+  - templates/applicationset.yaml
+  - templates/appproject.yaml
+release:
+  name: unit-test
+  namespace: unit-namespace
+
+tests:
+  - it: renders the expected document count per template
+    values:
+      - ../../values.yaml.example
+    asserts:
+      - hasDocuments:
+          count: 2
+        template: templates/application.yaml
+      - hasDocuments:
+          count: 1
+        template: templates/applicationset.yaml
+      - hasDocuments:
+          count: 1
+        template: templates/appproject.yaml
+
+  - it: renders the expected example manifests
+    values:
+      - ../../values.yaml.example
+    asserts:
+      - containsDocument:
+          kind: Application
+          apiVersion: argoproj.io/v1alpha1
+          name: guestbook
+          namespace: argocd
+          any: true
+        template: templates/application.yaml
+      - containsDocument:
+          kind: Application
+          apiVersion: argoproj.io/v1alpha1
+          name: platform-root
+          namespace: argocd
+          any: true
+        template: templates/application.yaml
+      - containsDocument:
+          kind: ApplicationSet
+          apiVersion: argoproj.io/v1alpha1
+          name: cluster-addons
+          namespace: argocd
+          any: true
+        template: templates/applicationset.yaml
+      - containsDocument:
+          kind: AppProject
+          apiVersion: argoproj.io/v1alpha1
+          name: platform
+          namespace: argocd
+          any: true
+        template: templates/appproject.yaml
+
+  - it: renders the guestbook Application example
+    values:
+      - ../../values.yaml.example
+    template: templates/application.yaml
+    documentSelector:
+      path: metadata.name
+      value: guestbook
+    asserts:
+      - isKind:
+          of: Application
+      - equal:
+          path: metadata.namespace
+          value: argocd
+      - equal:
+          path: spec.syncPolicy.automated.prune
+          value: true
+
+  - it: renders the root Application example
+    values:
+      - ../../values.yaml.example
+    template: templates/application.yaml
+    documentSelector:
+      path: metadata.name
+      value: platform-root
+    asserts:
+      - isKind:
+          of: Application
+      - equal:
+          path: spec.destination.name
+          value: in-cluster
+      - equal:
+          path: spec.ignoreDifferences[0].jsonPointers[0]
+          value: /spec/replicas
+
+  - it: renders the ApplicationSet example
+    values:
+      - ../../values.yaml.example
+    template: templates/applicationset.yaml
+    documentSelector:
+      path: metadata.name
+      value: cluster-addons
+    asserts:
+      - isKind:
+          of: ApplicationSet
+      - equal:
+          path: spec.generators[0].list.elements[1].addon
+          value: ingress-nginx
+      - equal:
+          path: spec.template.metadata.name
+          value: '{{addon}}'
+
+  - it: renders the AppProject example
+    values:
+      - ../../values.yaml.example
+    template: templates/appproject.yaml
+    documentSelector:
+      path: metadata.name
+      value: platform
+    asserts:
+      - isKind:
+          of: AppProject
+      - equal:
+          path: spec.destinations[1].name
+          value: in-cluster
+      - equal:
+          path: spec.roles[0].groups[0]
+          value: argocd-syncers

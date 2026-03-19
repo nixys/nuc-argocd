@@ -1,0 +1,66 @@
+commonLabels:
+  environment: e2e
+
+commonAnnotations:
+  owner: tests
+
+apiVersions:
+  application: argoproj.io/v1alpha1
+  applicationSet: argoproj.io/v1alpha1
+  appProject: argoproj.io/v1alpha1
+
+applications:
+  e2e-guestbook:
+    labels:
+      component: application
+    spec:
+      project: e2e-project
+      source:
+        repoURL: https://github.com/argoproj/argocd-example-apps.git
+        path: guestbook
+        targetRevision: HEAD
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: guestbook
+      syncPolicy:
+        syncOptions:
+          - CreateNamespace=true
+
+applicationSets:
+  e2e-addons:
+    labels:
+      component: applicationset
+    spec:
+      generators:
+        - list:
+            elements:
+              - addon: metrics-server
+                url: https://kubernetes.default.svc
+      template:
+        metadata:
+          name: '{{addon}}'
+        spec:
+          project: e2e-project
+          source:
+            repoURL: https://github.com/example/platform-addons.git
+            targetRevision: main
+            path: addons/{{addon}}
+          destination:
+            server: '{{url}}'
+            namespace: '{{addon}}'
+
+appProjects:
+  e2e-project:
+    labels:
+      component: project
+    spec:
+      description: Project used by the local e2e suite.
+      sourceRepos:
+        - https://github.com/argoproj/argocd-example-apps.git
+        - https://github.com/example/platform-addons.git
+      destinations:
+        - namespace: '*'
+          server: https://kubernetes.default.svc
+      clusterResourceWhitelist:
+        - group: '*'
+          kind: '*'
