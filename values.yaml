@@ -1,4 +1,4 @@
-# -- Enable Argo CD annotations rendering.
+# -- Enable nuc-argocd chart rendering.
 enabled: true
 
 # -- Override the default chart label name if needed.
