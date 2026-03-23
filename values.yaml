@@ -1,3 +1,6 @@
+# -- Enable Argo CD annotations rendering.
+enabled: true
+
 # -- Override the default chart label name if needed.
 nameOverride: ""
 
