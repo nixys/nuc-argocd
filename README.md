@@ -54,8 +54,12 @@ Every map entry uses the same generic contract:
 | `spec` | no | Raw resource spec rendered as-is. |
 | `status` | no | Optional raw status block. Usually not managed through Helm in production. |
 
+Setting a map entry to `null` in a higher-precedence values file suppresses the default resource from a lower-precedence values file.
+
 Global controls:
 
+- `enabled`
+- `global`
 - `nameOverride`
 - `commonLabels`
 - `commonAnnotations`
@@ -95,6 +99,8 @@ This section is generated from [values.yaml](values.yaml) by `helm-docs`. Edit [
 | applications.__helm_docs_example__.status | object | `{}` | Optional resource status rendered as-is. |
 | commonAnnotations | object | `{}` | Extra annotations applied to every rendered resource. |
 | commonLabels | object | `{}` | Extra labels applied to every rendered resource. |
+| enabled | bool | `true` | Enable nuc-argocd chart rendering. |
+| global | object | `{}` | Compatibility values inherited from umbrella charts. Accepted but ignored by this chart. |
 | nameOverride | string | `""` | Override the default chart label name if needed. |
 
 ## Included Values Files

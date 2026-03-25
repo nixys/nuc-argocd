@@ -9,6 +9,12 @@
       "type": "boolean",
       "description": "Enable rendering for this subchart."
     },
+    "global": {
+      "type": "object",
+      "default": {},
+      "description": "Compatibility values inherited from umbrella charts. Accepted but ignored by this chart.",
+      "additionalProperties": true
+    },
     "nameOverride": {
       "type": "string",
       "description": "Override the chart name used in generated labels."
@@ -108,7 +114,14 @@
         "$ref": "#/definitions/nonEmptyString"
       },
       "additionalProperties": {
-        "$ref": "#/definitions/resourceItem"
+        "anyOf": [
+          {
+            "$ref": "#/definitions/resourceItem"
+          },
+          {
+            "type": "null"
+          }
+        ]
       }
     }
   }

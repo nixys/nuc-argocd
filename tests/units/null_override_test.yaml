@@ -1,0 +1,31 @@
+suite: null override contract
+templates:
+  - templates/application.yaml
+  - templates/applicationset.yaml
+  - templates/appproject.yaml
+release:
+  name: unit-test
+  namespace: unit-namespace
+
+tests:
+  - it: suppresses default resources overridden with null
+    values:
+      - ../../values.yaml.example
+      - values/null_override.values.yaml
+    asserts:
+      - hasDocuments:
+          count: 1
+        template: templates/application.yaml
+      - hasDocuments:
+          count: 1
+        template: templates/applicationset.yaml
+      - hasDocuments:
+          count: 1
+        template: templates/appproject.yaml
+      - containsDocument:
+          kind: Application
+          apiVersion: argoproj.io/v1alpha1
+          name: platform-root
+          namespace: argocd
+          any: true
+        template: templates/application.yaml
