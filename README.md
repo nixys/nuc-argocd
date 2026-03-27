@@ -1,5 +1,7 @@
 # NUC Argo CD
 
+[![Artifact Hub](https://img.shields.io/endpoint?url=https://artifacthub.io/badge/repository/nuc-argocd)](https://artifacthub.io/packages/search?repo=nuc-argocd)
+
 Helm chart for rendering Argo CD custom resources from declarative values.
 
 The chart does not install Argo CD itself and does not manage Argo CD CRDs as chart templates. It only renders `Application`, `ApplicationSet`, and `AppProject` objects that are already supported by the target cluster.
