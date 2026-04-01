@@ -3,7 +3,7 @@ apiVersion: v2
 name: nuc-argocd
 description: Helm chart for rendering Argo CD custom resources from declarative values
 type: application
-version: 1.0.0
+version: 1.0.1
 appVersion: "v1"
 icon: https://registry.nixys.ru/logo.png
 home: https://github.com/nixys/nuc-argocd
