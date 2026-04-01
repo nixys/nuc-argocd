@@ -3,7 +3,7 @@ apiVersion: v2
 name: nuc-argocd
 description: Helm chart for rendering Argo CD custom resources from declarative values
 type: application
-version: 1.0.3
+version: 1.0.4
 appVersion: "v1"
 icon: https://registry.nixys.ru/logo.png
 home: https://github.com/nixys/nuc-argocd
@@ -32,7 +32,8 @@ annotations:
     - name: Core Helm Chart
       url: https://github.com/nixys/nxs-universal-chart
   artifacthub.io/changes: |
-    - description: Fix: Change OCI URL
+    - kind: fixed
+      description: "Change OCI URL"
   artifacthub.io/recommendations: |
     - url: https://nixys.io
     - url: https://github.com/nixys/nuc-argocd
