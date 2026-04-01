@@ -8,12 +8,6 @@ The chart does not install Argo CD itself and does not manage Argo CD CRDs as ch
 
 ## Quick Start
 
-Add the Nixys chart repository:
-
-```bash
-helm repo add nixys https://registry.nixys.io/nuc
-```
-
 Install the chart:
 
 ```bash
