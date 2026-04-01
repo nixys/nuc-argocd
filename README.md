@@ -11,9 +11,9 @@ The chart does not install Argo CD itself and does not manage Argo CD CRDs as ch
 Install the chart:
 
 ```bash
-helm install nuc-argocd nixys/nuc-argocd \
+helm install nuc-argocd oci://registry.nixys.ru/nuc/nuc-argocd \
   --namespace argocd \
-  --create-namespace \
+  --create-namespace
 ```
 
 Install the local README generator hook:
